@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Office Booking — Lịch sử đặt phòng{% endblock %}
+{% block content %}
+  <div class="page-header page-header-row">
+    <div>
+      <h1>Lịch sử đặt phòng</h1>
+      <p>Toàn bộ lượt đặt phòng đã ghi nhận. Lọc theo phòng và/hoặc theo ngày để tìm nhanh.</p>
+    </div>
+    <a class="btn" href="{{ url_for('booking_new') }}">+ Đặt phòng mới</a>
+  </div>
+
+  <section class="section card">
+    <form class="filters" method="get" action="{{ url_for('bookings') }}">
+      <div class="field">
+        <label for="filter-room">Phòng</label>
+        <select id="filter-room" name="room_id">
+          <option value="">Tất cả phòng</option>
+          {% for room in rooms %}
+            <option value="{{ room.id }}" {% if filter_room_id == room.id %}selected{% endif %}>{{ room.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-date">Ngày</label>
+        <input type="date" id="filter-date" name="date" value="{{ filter_date }}" />
+      </div>
+      <div class="field">
+        <label for="filter-status">Trạng thái</label>
+        <select id="filter-status" name="status">
+          <option value="" {% if not filter_status %}selected{% endif %}>Tất cả</option>
+          <option value="confirmed" {% if filter_status == 'confirmed' %}selected{% endif %}>Đã xác nhận</option>
+          <option value="cancelled" {% if filter_status == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+        </select>
+      </div>
+      <button type="submit" class="btn">Lọc</button>
+      <a class="btn btn-secondary" href="{{ url_for('bookings') }}">Xóa bộ lọc</a>
+    </form>
+    <div class="container" style="padding: 0 20px 4px;">
+      <p class="filter-summary">Hiển thị {{ bookings|length }} lượt đặt phòng.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    {% if bookings %}
+      <div class="card table-wrap">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>Mã đặt phòng</th>
+              <th>Phòng</th>
+              <th>Ngày</th>
+              <th>Giờ</th>
+              <th>Người đặt</th>
+              <th>Phòng ban</th>
+              <th>Mục đích</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td>{{ b.code }}</td>
+                <td>{{ b.room_name }}</td>
+                <td>{{ b.date[8:10] }}/{{ b.date[5:7] }}/{{ b.date[0:4] }}</td>
+                <td>{{ b.start_time }}–{{ b.end_time }}</td>
+                <td>{{ b.booked_by }}</td>
+                <td>{{ b.department }}</td>
+                <td class="wrap">{{ b.purpose }}</td>
+                <td>
+                  {% if b.status == 'cancelled' %}
+                    <span class="badge status-maintenance">Đã hủy</span>
+                  {% else %}
+                    <span class="badge status-active">Đã xác nhận</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if b.status == 'confirmed' %}
+                    <div class="row-actions">
+                      <a class="btn btn-secondary btn-sm" href="{{ url_for('booking_edit', booking_id=b.id) }}">Sửa</a>
+                      <form method="post" action="{{ url_for('booking_cancel', booking_id=b.id) }}" onsubmit="return confirm('Hủy lượt đặt {{ b.code }}?');">
+                        <button type="submit" class="btn btn-secondary btn-sm">Hủy</button>
+                      </form>
+                    </div>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card empty-state">Không tìm thấy lượt đặt phòng nào phù hợp với bộ lọc đã chọn.</div>
+    {% endif %}
+  </section>
+{% endblock %}

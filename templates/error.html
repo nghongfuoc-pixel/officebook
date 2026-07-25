@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Office Booking — Có lỗi xảy ra{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Rất tiếc</h1>
+  </div>
+  <div class="card error-box" style="padding: 20px;">{{ message }}</div>
+  <p style="margin-top:16px;"><a href="{{ url_for('home') }}">← Về trang chủ</a></p>
+{% endblock %}

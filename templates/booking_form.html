@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Office Booking — {% if mode == 'edit' %}Sửa lượt đặt phòng{% else %}Đặt phòng mới{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>{% if mode == 'edit' %}Sửa lượt đặt phòng {{ booking.code }}{% else %}Đặt phòng mới{% endif %}</h1>
+    <p><a href="{{ url_for('bookings') }}">← Quay lại lịch sử đặt phòng</a></p>
+  </div>
+
+  <section class="section card">
+    <form method="post" class="form-page">
+      {% if mode == 'edit' %}
+        <div class="field">
+          <label>Phòng</label>
+          <input type="text" value="{{ booking.room_name }}" disabled />
+        </div>
+      {% else %}
+        <div class="field">
+          <label for="f-room">Phòng</label>
+          <select id="f-room" name="room_id" required>
+            <option value="">-- Chọn phòng --</option>
+            {% for room in rooms %}
+              <option value="{{ room.id }}" {% if prefill.room_id == room.id %}selected{% endif %}>
+                {{ room.name }} (Tầng {{ room.floor_number }}, {{ room.capacity }} người)
+              </option>
+            {% endfor %}
+          </select>
+          {% if not rooms %}<p class="filter-summary">Hiện không có phòng nào đang hoạt động để đặt.</p>{% endif %}
+        </div>
+      {% endif %}
+
+      <div class="field">
+        <label for="f-date">Ngày</label>
+        <input type="date" id="f-date" name="date" required
+               value="{{ booking.date if mode == 'edit' else prefill.date }}" />
+      </div>
+      <div class="field">
+        <label for="f-start">Giờ bắt đầu</label>
+        <input type="time" id="f-start" name="start_time" required
+               value="{{ booking.start_time if mode == 'edit' else prefill.start_time }}" />
+      </div>
+      <div class="field">
+        <label for="f-end">Giờ kết thúc</label>
+        <input type="time" id="f-end" name="end_time" required
+               value="{{ booking.end_time if mode == 'edit' else prefill.end_time }}" />
+      </div>
+      <div class="field">
+        <label for="f-booked-by">Người đặt</label>
+        <input type="text" id="f-booked-by" name="booked_by" required value="{{ booking.booked_by if booking else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-department">Phòng ban</label>
+        <input type="text" id="f-department" name="department" required value="{{ booking.department if booking else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-purpose">Mục đích</label>
+        <input type="text" id="f-purpose" name="purpose" value="{{ booking.purpose if booking else '' }}" />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn">{% if mode == 'edit' %}Lưu thay đổi{% else %}Xác nhận đặt phòng{% endif %}</button>
+        <a class="btn btn-secondary" href="{{ url_for('bookings') }}">Hủy</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

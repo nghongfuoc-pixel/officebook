@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+office_booking.sqlite
+.claude/
+__MACOSX/

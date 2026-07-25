@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Office Booking — {% if mode == 'edit' %}Sửa phòng họp{% else %}Thêm phòng họp{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>{% if mode == 'edit' %}Sửa thông tin phòng họp{% else %}Thêm phòng họp mới{% endif %}</h1>
+    <p><a href="{{ url_for('rooms') }}">← Quay lại danh sách phòng</a></p>
+  </div>
+
+  <section class="section card">
+    <form method="post" class="form-page">
+      <div class="field">
+        <label for="f-name">Tên phòng</label>
+        <input type="text" id="f-name" name="name" required value="{{ room.name if room else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-floor">Tầng</label>
+        <input type="number" id="f-floor" name="floor" min="1" required value="{{ room.floor_number if room else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-capacity">Sức chứa (số người)</label>
+        <input type="number" id="f-capacity" name="capacity" min="1" required value="{{ room.capacity if room else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-equipment">Thiết bị (cách nhau bằng dấu phẩy)</label>
+        <input type="text" id="f-equipment" name="equipment" placeholder="VD: Máy chiếu, Loa, Wifi"
+               value="{{ room.equipment|join(', ') if room else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-image">Ảnh (tên file trong thư mục images/, có thể để trống)</label>
+        <input type="text" id="f-image" name="image" placeholder="VD: phong-hop-moi.jpg" value="{{ room.image if room else '' }}" />
+      </div>
+      <div class="field">
+        <label for="f-status">Trạng thái</label>
+        <select id="f-status" name="status">
+          <option value="active" {% if not room or room.status == 'active' %}selected{% endif %}>Đang hoạt động</option>
+          <option value="maintenance" {% if room and room.status == 'maintenance' %}selected{% endif %}>Đang bảo trì</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn">{% if mode == 'edit' %}Lưu thay đổi{% else %}Thêm phòng{% endif %}</button>
+        <a class="btn btn-secondary" href="{{ url_for('rooms') }}">Hủy</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

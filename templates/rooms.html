@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Office Booking — Danh sách phòng họp{% endblock %}
+{% block content %}
+  <div class="page-header page-header-row">
+    <div>
+      <h1>Danh sách phòng họp</h1>
+      <p>Toàn bộ phòng họp của công ty. Chọn khung giờ bên dưới để kiểm tra nhanh phòng nào còn trống.</p>
+    </div>
+    <a class="btn" href="{{ url_for('room_new') }}">+ Thêm phòng mới</a>
+  </div>
+
+  <section class="section card">
+    <form class="checker-form" id="availability-form">
+      <div class="field">
+        <label for="input-date">Ngày</label>
+        <input type="date" id="input-date" name="date" required />
+      </div>
+      <div class="field">
+        <label for="input-start">Giờ bắt đầu</label>
+        <input type="time" id="input-start" name="start" required />
+      </div>
+      <div class="field">
+        <label for="input-end">Giờ kết thúc</label>
+        <input type="time" id="input-end" name="end" required />
+      </div>
+      <button type="submit" class="btn">Kiểm tra phòng trống</button>
+      <button type="button" class="btn btn-secondary" id="btn-clear-check">Xóa kết quả</button>
+    </form>
+    <div class="container" style="padding: 0 20px 20px;">
+      <div class="checker-results" id="checker-results"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Tất cả phòng họp</h2>
+    <div class="rooms-grid">
+      {% for room in rooms %}
+        {% set img = resolve_room_image(room) %}
+        <article class="card room-card {% if room.status == 'maintenance' %}is-maintenance{% endif %}">
+          {% if img %}
+            <img class="room-image" src="{{ url_for('serve_image', filename=img) }}" alt="Ảnh {{ room.name }}" loading="lazy"
+                 onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'room-image-placeholder',textContent:'{{ room.name[0] }}'}))" />
+          {% else %}
+            <div class="room-image-placeholder">{{ room.name[0] }}</div>
+          {% endif %}
+          <div class="room-body">
+            {% if room.status == 'maintenance' %}
+              <span class="badge status-maintenance">🛠️ Đang bảo trì</span>
+            {% else %}
+              <span class="badge status-active">✅ Đang hoạt động</span>
+            {% endif %}
+            <h3>{{ room.name }}</h3>
+            <div class="room-meta">
+              <span>🏢 Tầng {{ room.floor_number }}</span>
+              <span>👥 {{ room.capacity }} người</span>
+            </div>
+            <div class="room-equipment">
+              {% for eq in room.equipment %}
+                <span class="tag">{{ eq }}</span>
+              {% else %}
+                <span class="tag">Không có thiết bị ghi nhận</span>
+              {% endfor %}
+            </div>
+            <div class="room-actions">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('room_edit', room_id=room.id) }}">Sửa</a>
+              <form method="post" action="{{ url_for('room_status', room_id=room.id) }}">
+                {% if room.status == 'maintenance' %}
+                  <input type="hidden" name="status" value="active" />
+                  <button type="submit" class="btn btn-secondary btn-sm">Đưa vào hoạt động</button>
+                {% else %}
+                  <input type="hidden" name="status" value="maintenance" />
+                  <button type="submit" class="btn btn-secondary btn-sm">Chuyển bảo trì</button>
+                {% endif %}
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='js/availability.js') }}"></script>
+{% endblock %}
